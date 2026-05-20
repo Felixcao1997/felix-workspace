@@ -911,6 +911,29 @@ body {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+.toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  background: rgba(30, 30, 30, 0.95);
+  color: #fff;
+  padding: 14px 28px;
+  border-radius: 12px;
+  font-size: 15px;
+  z-index: 10000;
+  opacity: 0;
+  transition: all 0.25s ease;
+  pointer-events: none;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
 </style>
 </head>
 <body>
@@ -1024,13 +1047,13 @@ body {
       <div class="practice-progress-fill" id="practiceProgressFill"></div>
     </div>
     <div class="practice-shortcuts">
-      <button class="shortcut-btn">&lt; 上一题</button>
+      <button class="shortcut-btn" id="prevBtn">&lt; 上一题</button>
       <button class="shortcut-btn">空格 / ←→ 跳格</button>
       <button class="shortcut-btn">Ctrl A 朗读</button>
       <button class="shortcut-btn">Enter / 空格 提交</button>
       <button class="shortcut-btn">↓↑ 答案</button>
       <button class="shortcut-btn">Shift ↔ 切题</button>
-      <button class="shortcut-btn">下一题 &gt;</button>
+      <button class="shortcut-btn" id="nextBtn">下一题 &gt;</button>
     </div>
   </div>
 </div>
@@ -2805,6 +2828,11 @@ function checkAnswer() {
 
 // 切换下一句
 function nextSentence() {
+  if (currentSentenceIndex >= sentences.length - 1) {
+    showToast('当前已是最后一题');
+    return;
+  }
+  
   const answerBox = document.querySelector('.correct-answer-box');
   const hintBox = document.querySelector('.answer-hint');
   
@@ -2819,7 +2847,32 @@ function nextSentence() {
   if (blanks) blanks.style.display = '';
   
   // 加载下一句
-  currentSentenceIndex = (currentSentenceIndex + 1) % sentences.length;
+  currentSentenceIndex++;
+  loadSentence(currentSentenceIndex);
+}
+
+// 切换上一句
+function prevSentence() {
+  if (currentSentenceIndex <= 0) {
+    showToast('当前已是第一题');
+    return;
+  }
+  
+  const answerBox = document.querySelector('.correct-answer-box');
+  const hintBox = document.querySelector('.answer-hint');
+  
+  // 移除答案框
+  if (answerBox) answerBox.remove();
+  if (hintBox) hintBox.remove();
+  
+  // 恢复中文显示和填空区
+  const chineseHint = document.querySelector('.practice-chinese');
+  const blanks = document.getElementById('practiceBlanks');
+  if (chineseHint) chineseHint.style.display = '';
+  if (blanks) blanks.style.display = '';
+  
+  // 加载上一句
+  currentSentenceIndex--;
   loadSentence(currentSentenceIndex);
 }
 
@@ -2888,6 +2941,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
   });
+
+  // 上一题/下一题按钮绑定
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  if (prevBtn) prevBtn.addEventListener('click', prevSentence);
+  if (nextBtn) nextBtn.addEventListener('click', nextSentence);
 });
 
 function closePractice() {
@@ -2902,6 +2961,26 @@ function closePractice() {
   const blanks = document.getElementById('practiceBlanks');
   if (chineseHint) chineseHint.style.display = '';
   if (blanks) blanks.style.display = '';
+}
+
+function showToast(message) {
+  // 移除已有的 toast
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  
+  // 显示
+  requestAnimationFrame(() => toast.classList.add('show'));
+  
+  // 自动消失
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 250);
+  }, 1500);
 }
 
 function generateWave() {
