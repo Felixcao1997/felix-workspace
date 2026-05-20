@@ -1,0 +1,2952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>课程广场 - 英语学习平台</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #0d0d0d;
+  color: #ffffff;
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 200px;
+  min-width: 200px;
+  background: #1a1a1a;
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 20px;
+  z-index: 100;
+  overflow-y: auto;
+}
+
+.sidebar::-webkit-scrollbar { width: 0; }
+
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.logo-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4a90d9, #6c5ce7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  color: #cccccc;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.nav-item:hover {
+  color: #ffffff;
+  background: rgba(255,255,255,0.05);
+}
+
+.nav-item.active {
+  color: #ffffff;
+  background: #4a90d9;
+}
+
+.nav-item i {
+  width: 18px;
+  text-align: center;
+  font-size: 15px;
+}
+
+.dark-toggle {
+  margin-top: auto;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #888888;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-top: 1px solid #2a2a2a;
+}
+
+.dark-toggle:hover { color: #ffffff; }
+
+/* Top Navbar */
+.topbar {
+  height: 60px;
+  background: #111111;
+  border-bottom: 1px solid #2a2a2a;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  position: fixed;
+  top: 0;
+  left: 200px;
+  right: 0;
+  z-index: 100;
+  gap: 16px;
+}
+
+.topbar-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.search-box {
+  flex: 1;
+  max-width: 400px;
+  position: relative;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 8px 16px 8px 38px;
+  background: #222222;
+  border: 1px solid #333333;
+  border-radius: 20px;
+  color: #ffffff;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+.search-box input::placeholder { color: #666666; }
+.search-box input:focus { border-color: #4a90d9; }
+
+.search-box i {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #666666;
+  font-size: 13px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.btn {
+  padding: 6px 14px;
+  border-radius: 16px;
+  font-size: 12px;
+  color: #888888;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+}
+
+.btn:hover {
+  color: #ffffff;
+  background: rgba(255,255,255,0.08);
+}
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f093fb, #f5576c);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* Main Content */
+.main {
+  margin-left: 200px;
+  margin-top: 60px;
+  padding: 24px;
+  overflow-y: auto;
+  min-height: calc(100vh - 60px);
+}
+
+.main::-webkit-scrollbar { width: 6px; }
+.main::-webkit-scrollbar-track { background: transparent; }
+.main::-webkit-scrollbar-thumb { background: #333333; border-radius: 3px; }
+
+/* Course Detail Page */
+.detail-page {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 200px;
+  right: 0;
+  bottom: 0;
+  background: #0d0d0d;
+  z-index: 50;
+  overflow-y: auto;
+}
+
+.detail-page.active { display: block; }
+
+.detail-topbar {
+  height: 56px;
+  background: #111111;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.detail-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 14px;
+  background: none;
+  border: none;
+  transition: opacity 0.2s;
+}
+
+.detail-back:hover { opacity: 0.7; }
+
+.detail-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.detail-header {
+  background: #1a1a1a;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+  display: flex;
+  gap: 20px;
+}
+
+.detail-thumb {
+  width: 80px;
+  height: 80px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 24px;
+}
+
+.detail-info { flex: 1; }
+
+.detail-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 12px;
+}
+
+.detail-meta {
+  display: flex;
+  gap: 20px;
+  color: #888888;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.detail-meta span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.detail-actions {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.detail-btn {
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-size: 13px;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.detail-btn-primary {
+  background: #4a90d9;
+  color: #ffffff;
+}
+
+.detail-btn-primary:hover { background: #5a9fe9; }
+
+.detail-btn-secondary {
+  background: #222222;
+  color: #ffffff;
+}
+
+.detail-btn-secondary:hover { background: #2a2a2a; }
+
+.detail-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 6px;
+  background: #333333;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #4a90d9;
+  border-radius: 3px;
+  width: 0;
+  transition: width 0.6s ease;
+}
+
+.progress-text {
+  color: #888888;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Lesson Grid */
+.lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 900px) { .lesson-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .lesson-grid { grid-template-columns: 1fr; } }
+
+.lesson-card {
+  background: #1e1e1e;
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.lesson-card:hover { background: #252525; }
+
+.lesson-card.active { background: #1e3a5f; }
+
+.lesson-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.lesson-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.lesson-badge {
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.lesson-badge-recent {
+  background: #4a90d9;
+  color: #ffffff;
+}
+
+.lesson-badge-pending {
+  background: #333333;
+  color: #888888;
+}
+
+.lesson-desc {
+  font-size: 12px;
+  color: #888888;
+  margin-bottom: 12px;
+}
+
+.lesson-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #666666;
+}
+
+.lesson-footer span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lesson-number {
+  color: #666666;
+  font-size: 11px;
+}
+
+/* Practice Page */
+.practice-page {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #000000;
+  z-index: 300;
+  overflow: hidden;
+}
+
+.practice-page.active { display: flex; flex-direction: column; }
+
+.practice-topbar {
+  height: 48px;
+  background: #0d0d0d;
+  border-bottom: 1px solid #1a1a1a;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.practice-back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 13px;
+  background: #1a1a1a;
+  border: none;
+  border-radius: 8px;
+  padding: 4px 12px;
+  transition: background 0.2s;
+}
+
+.practice-back:hover { background: #252525; }
+
+.practice-lesson-title {
+  color: #a78bfa;
+  font-size: 14px;
+}
+
+.practice-topbar-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.practice-action-btn {
+  background: #1a1a1a;
+  border: none;
+  border-radius: 8px;
+  padding: 4px 12px;
+  color: #ffffff;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.2s;
+}
+
+.practice-action-btn:hover { background: #252525; }
+
+.practice-mode-bar {
+  height: 44px;
+  background: #0d0d0d;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.practice-timer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #1a1a1a;
+  border-radius: 8px;
+  padding: 4px 12px;
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.practice-mode-btn {
+  background: #1a1a1a;
+  border: none;
+  border-radius: 8px;
+  padding: 4px 16px;
+  color: #888888;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.practice-mode-btn:hover { background: #252525; }
+
+.practice-mode-btn.active {
+  background: transparent;
+  border: 1px solid #8b5cf6;
+  color: #ffffff;
+}
+
+.practice-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.practice-chinese {
+  color: #ffffff;
+  font-size: 20px;
+  margin-bottom: 40px;
+}
+
+.practice-blanks {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.blank-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.blank-input {
+  width: 120px;
+  height: 40px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid #4a5568;
+  color: #6b8cff;
+  font-size: 32px;
+  font-weight: 500;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s, color 0.2s;
+  caret-color: #6b8cff;
+  padding: 0;
+}
+
+.blank-input:focus {
+  border-bottom-color: #6b8cff;
+}
+
+.blank-input.correct {
+  color: #48bb78;
+  border-bottom-color: #48bb78;
+}
+
+.blank-input.incorrect {
+  color: #f56565;
+  border-bottom-color: #f56565;
+}
+
+.blank-input::placeholder {
+  color: transparent;
+}
+
+.blank-line {
+  width: 120px;
+  height: 2px;
+  background: #4a5568;
+  transition: background 0.2s;
+  margin-top: 0;
+}
+
+.blank-slot.active .blank-line {
+  background: #6b8cff;
+}
+
+.blank-slot.active .blank-input {
+  border-bottom-color: #6b8cff;
+}
+
+.answer-hint {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: #1a1a1a;
+  border-radius: 12px;
+  padding: 16px 24px;
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.answer-hint.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.hint-content {
+  text-align: center;
+}
+
+.hint-english {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.hint-chinese {
+  color: #888888;
+  font-size: 14px;
+}
+
+.correct-answer-box {
+  text-align: center;
+  opacity: 0;
+  transform: scale(0.95);
+  transition: all 0.3s ease;
+}
+
+.correct-answer-box.show {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.answer-english {
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  letter-spacing: 0.5px;
+}
+
+.answer-chinese {
+  color: #ffffff;
+  font-size: 20px;
+  opacity: 0.9;
+}
+
+.blank-cursor {
+  position: absolute;
+  top: -20px;
+  left: 0;
+  width: 2px;
+  height: 20px;
+  background: #4a90d9;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+.blank-punct {
+  color: #ffffff;
+  font-size: 20px;
+}
+
+.practice-bottom {
+  padding: 0 0 24px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.audio-wave {
+  width: 300px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.wave-bar {
+  width: 2px;
+  background: #ffffff;
+  border-radius: 1px;
+  opacity: 0.6;
+}
+
+.practice-progress {
+  width: 400px;
+  height: 4px;
+  background: #333333;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.practice-progress-fill {
+  height: 100%;
+  background: #8b5cf6;
+  border-radius: 2px;
+  width: 5%;
+  transition: width 0.3s ease;
+}
+
+.practice-shortcuts {
+  background: #1a1a1a;
+  border-radius: 12px;
+  padding: 8px 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.shortcut-btn {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 11px;
+  padding: 4px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.shortcut-btn:hover { background: #252525; }
+
+/* Category Tabs */
+.categories {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.cat-btn {
+  padding: 6px 18px;
+  border-radius: 16px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+  background: #222222;
+  color: #888888;
+}
+
+.cat-btn:hover { color: #ffffff; background: #333333; }
+.cat-btn.active { background: #4a90d9; color: #ffffff; }
+
+/* Course Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 1200px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .sidebar { display: none; }
+  .topbar { left: 0; }
+  .main { margin-left: 0; }
+}
+@media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+
+/* Course Card */
+.card {
+  background: #222222;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  animation: fadeInUp 0.4s ease both;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+
+.card-cover {
+  position: relative;
+  height: 180px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-cover-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+  padding: 12px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  z-index: 2;
+}
+
+.card-cover-sub {
+  font-size: 12px;
+  color: rgba(255,255,255,0.85);
+  text-align: center;
+  padding: 0 12px;
+  margin-top: 4px;
+  z-index: 2;
+}
+
+.card-cover-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+}
+
+.card-cover-deco {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.15;
+}
+
+.card-body { padding: 12px; }
+
+.card-title {
+  font-size: 14px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.card-tags {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.tag-vip { background: rgba(139,92,246,0.25); color: #a78bfa; }
+.tag-free { background: rgba(59,130,246,0.25); color: #60a5fa; }
+.tag-limited { background: rgba(16,185,129,0.25); color: #34d399; }
+.tag-hot { background: rgba(245,158,11,0.25); color: #fbbf24; }
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #666666;
+}
+
+.card-meta span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.card-meta i { font-size: 11px; }
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+    <span>趣学英语</span>
+  </div>
+  <div class="nav-item active" id="navCoursePlaza"><i class="fas fa-th-large"></i>课程广场</div>
+</aside>
+
+<header class="topbar">
+  <span class="topbar-title">课程广场</span>
+  <div class="search-box">
+    <i class="fas fa-search"></i>
+    <input type="text" placeholder="搜索课程">
+  </div>
+</header>
+
+<main class="main">
+  <div class="categories">
+    <button class="cat-btn active">全部</button>
+    <button class="cat-btn">零基础</button>
+    <button class="cat-btn">入门</button>
+    <button class="cat-btn">初级</button>
+    <button class="cat-btn">中级</button>
+    <button class="cat-btn">进阶</button>
+    <button class="cat-btn">高阶</button>
+  </div>
+  <div class="grid" id="courseGrid"></div>
+</main>
+
+<div class="detail-page" id="detailPage">
+  <div class="detail-topbar">
+    <button class="detail-back" onclick="closeDetail()">
+      <i class="fas fa-arrow-left"></i>
+      <span>课程详情</span>
+    </button>
+  </div>
+  <div class="detail-content">
+    <div class="detail-header">
+      <div class="detail-thumb"><i class="fas fa-book"></i></div>
+      <div class="detail-info">
+        <div class="detail-title">新手英语生活场景入门</div>
+        <div class="detail-meta">
+          <span><i class="fas fa-list"></i>10小节</span>
+          <span><i class="fas fa-clock"></i>本课程已累计练习: 11分30秒</span>
+        </div>
+        <div class="detail-actions">
+          <button class="detail-btn detail-btn-primary"><i class="fas fa-play"></i>继续学习</button>
+          <button class="detail-btn detail-btn-secondary"><i class="fas fa-star"></i>收藏</button>
+        </div>
+        <div class="detail-progress">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <span class="progress-text">学习进度 10%</span>
+        </div>
+      </div>
+    </div>
+    <div class="lesson-grid" id="lessonGrid"></div>
+  </div>
+</div>
+
+<div class="practice-page" id="practicePage">
+  <div class="practice-topbar">
+    <button class="practice-back" onclick="closePractice()">
+      <i class="fas fa-arrow-left"></i>
+      返回
+    </button>
+    <span class="practice-lesson-title">Lesson 1: Morning Wake-Up 第一课：早晨起床 (1/17)</span>
+    <div class="practice-topbar-actions">
+      <button class="practice-action-btn"><i class="fas fa-cog"></i>设置</button>
+      <button class="practice-action-btn"><i class="fas fa-th"></i>模式<i class="fas fa-caret-down"></i></button>
+      <button class="practice-action-btn"><i class="fas fa-redo"></i>重置进度</button>
+      <button class="practice-action-btn"><i class="fas fa-bullseye"></i>个性化</button>
+      <button class="practice-action-btn"><i class="fas fa-exclamation-circle"></i>报错</button>
+      <button class="practice-action-btn"><i class="fas fa-expand"></i>全屏</button>
+    </div>
+  </div>
+  <div class="practice-mode-bar">
+    <div class="practice-timer"><i class="fas fa-clock"></i><span id="practiceTimer">00:00</span></div>
+    <button class="practice-mode-btn">拆句练习</button>
+    <button class="practice-mode-btn active">整句练习</button>
+  </div>
+  <div class="practice-area">
+    <div class="practice-chinese">起床啦！早上好。</div>
+    <div class="practice-blanks" id="practiceBlanks">
+      <div class="blank-slot active">
+        <input type="text" class="blank-input" data-index="0" placeholder="" autocomplete="off" spellcheck="false">
+        <div class="blank-line"></div>
+      </div>
+      <div class="blank-slot">
+        <input type="text" class="blank-input" data-index="1" placeholder="" autocomplete="off" spellcheck="false">
+        <div class="blank-line"></div>
+      </div>
+      <span class="blank-punct">!</span>
+      <div class="blank-slot">
+        <input type="text" class="blank-input" data-index="2" placeholder="" autocomplete="off" spellcheck="false">
+        <div class="blank-line"></div>
+      </div>
+      <div class="blank-slot">
+        <input type="text" class="blank-input" data-index="3" placeholder="" autocomplete="off" spellcheck="false">
+        <div class="blank-line"></div>
+      </div>
+      <span class="blank-punct">.</span>
+    </div>
+  </div>
+  <div class="practice-bottom">
+    <div class="audio-wave" id="audioWave"></div>
+    <div class="practice-progress">
+      <div class="practice-progress-fill" id="practiceProgressFill"></div>
+    </div>
+    <div class="practice-shortcuts">
+      <button class="shortcut-btn">&lt; 上一题</button>
+      <button class="shortcut-btn">空格 / ←→ 跳格</button>
+      <button class="shortcut-btn">Ctrl A 朗读</button>
+      <button class="shortcut-btn">Enter / 空格 提交</button>
+      <button class="shortcut-btn">↓↑ 答案</button>
+      <button class="shortcut-btn">Shift ↔ 切题</button>
+      <button class="shortcut-btn">下一题 &gt;</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const courses = [
+  { title: '英语生活场景入门', subtitle: '日常对话必备', plays: 15600, author: '趣味英语', tags: [{label:'免费',cls:'free'}], gradient: 'linear-gradient(135deg, #667eea, #764ba2)' },
+];
+
+function formatPlays(n) {
+  if (n >= 10000) return (n / 10000).toFixed(1) + '万';
+  if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
+  return n.toString();
+}
+
+function renderCourses() {
+  const grid = document.getElementById('courseGrid');
+  grid.innerHTML = courses.map((c, i) => `
+    <div class="card" style="animation-delay: ${i * 0.05}s">
+      <div class="card-cover" style="background: ${c.gradient}">
+        <div style="text-align:center;z-index:2;position:relative;height:100%;display:flex;align-items:center;justify-content:center">
+          <div class="card-cover-title">${c.title}</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-tags">
+          ${c.tags.map(t => `<span class="tag tag-${t.cls}">${t.label}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+renderCourses();
+
+document.querySelectorAll('.cat-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+  });
+});
+
+const lessons = [
+  { title: 'Lesson 1: Morning Wake-Up', desc: '第一课：早晨醒来', duration: '11分30秒', completed: 0, num: 1, badge: '最近练习', active: true },
+  { title: 'Lesson 2: Breakfast Time', desc: '第二课：吃早餐', duration: '0秒', completed: 0, num: 2, badge: '待完成练习' },
+  { title: 'Lesson 3: Going to School', desc: '第三课：上学路上', duration: '0秒', completed: 0, num: 3, badge: '待完成练习' },
+  { title: 'Lesson 4: In the Classroom', desc: '第四课：在教室', duration: '0秒', completed: 0, num: 4, badge: '待完成练习' },
+  { title: 'Lesson 5: Art and Reading', desc: '第五课：画画和阅读', duration: '0秒', completed: 0, num: 5, badge: '待完成练习' },
+  { title: 'Lesson 6: Lunch and Break Time', desc: '第六课：午餐和课间休息', duration: '0秒', completed: 0, num: 6, badge: '待完成练习' },
+  { title: 'Lesson 7: Homework Time', desc: '第七课：做作业', duration: '0秒', completed: 0, num: 7, badge: '待完成练习' },
+  { title: 'Lesson 8: After School at Home', desc: '第八课：放学回家', duration: '0秒', completed: 0, num: 8, badge: '待完成练习' },
+  { title: 'Lesson 9: Dinner and Bedtime', desc: '第九课：吃晚饭和睡觉', duration: '0秒', completed: 0, num: 9, badge: '待完成练习' },
+  { title: 'Lesson 10: Shopping and Staying Healthy', desc: '第十课：购物和保持健康', duration: '0秒', completed: 0, num: 10, badge: '待完成练习' },
+];
+
+function renderLessons() {
+  const grid = document.getElementById('lessonGrid');
+  grid.innerHTML = lessons.map(l => `
+    <div class="lesson-card ${l.active ? 'active' : ''}" onclick="openPractice(${l.num - 1})">
+      <div class="lesson-card-header">
+        <div class="lesson-title">${l.title}</div>
+        <span class="lesson-badge ${l.badge === '最近练习' ? 'lesson-badge-recent' : 'lesson-badge-pending'}">${l.badge}</span>
+      </div>
+      <div class="lesson-desc">${l.desc}</div>
+      <div class="lesson-footer">
+        <span><i class="fas fa-clock"></i>练习时长: ${l.duration}</span>
+        <span>已完成${l.completed}次</span>
+        <span class="lesson-number">#${l.num}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openDetail() {
+  document.getElementById('detailPage').classList.add('active');
+  setTimeout(() => {
+    document.getElementById('progressFill').style.width = '10%';
+  }, 100);
+  renderLessons();
+}
+
+function closeDetail() {
+  document.getElementById('detailPage').classList.remove('active');
+  document.getElementById('progressFill').style.width = '0';
+}
+
+document.querySelector('.card').addEventListener('click', openDetail);
+
+document.getElementById('navCoursePlaza').addEventListener('click', () => {
+  closeDetail();
+  closePractice();
+});
+
+function openPractice(lessonIndex = 0) {
+  currentLessonIndex = lessonIndex;
+  sentences = lessonsSentences[lessonIndex] || lessonsSentences[0];
+  currentSentenceIndex = 0;
+  document.getElementById('practicePage').classList.add('active');
+  generateWave();
+  startTimer();
+  loadSentence(0);
+}
+
+function speakSentence() {
+  if (!('speechSynthesis' in window)) {
+    console.log('浏览器不支持语音合成');
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const sentence = sentences[currentSentenceIndex];
+  const trySpeak = () => {
+    const voices = window.speechSynthesis.getVoices();
+    console.log('可用语音数量:', voices.length);
+
+    if (voices.length === 0) {
+      console.log('语音列表为空，等待加载...');
+      return false;
+    }
+
+    const enVoice = voices.find(v => v.lang === 'en-US' || v.lang.startsWith('en'));
+    console.log('选择的语音:', enVoice ? enVoice.name : '默认语音');
+
+    const utterance = new SpeechSynthesisUtterance(sentence.english);
+    utterance.lang = 'en-US';
+    utterance.rate = 0.9;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+    if (enVoice) utterance.voice = enVoice;
+
+    utterance.onstart = () => console.log('开始朗读:', sentence.english);
+    utterance.onerror = (e) => console.error('朗读错误:', e);
+    utterance.onend = () => console.log('朗读结束');
+
+    window.speechSynthesis.speak(utterance);
+    return true;
+  };
+
+  if (!trySpeak()) {
+    window.speechSynthesis.onvoiceschanged = () => {
+      trySpeak();
+    };
+    setTimeout(trySpeak, 500);
+  }
+}
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.getVoices();
+}
+
+let currentBlankIndex = 0;
+let errorCount = 0;
+const maxErrors = 3;
+let currentSentenceIndex = 0;
+let currentLessonIndex = 0;
+
+// 按课时组织的句子数据
+const lessonsSentences = [
+  // Lesson 1: Morning Wake-Up
+  [
+    {
+      chinese: '该起床了。',
+      english: "It's time to get up.",
+      answers: ["It's", 'time', 'to', 'get', 'up'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '我刚睡醒。',
+      english: 'I just woke up.',
+      answers: ['I', 'just', 'woke', 'up'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '我还很困。',
+      english: "I'm still sleepy.",
+      answers: ["I'm", 'still', 'sleepy'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '我眼皮还睁不开。',
+      english: 'My eyes are still heavy.',
+      answers: ['My', 'eyes', 'are', 'still', 'heavy'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '我想再睡会儿。',
+      english: 'I want to sleep a little longer.',
+      answers: ['I', 'want', 'to', 'sleep', 'a', 'little', 'longer'],
+      blanks: 7,
+      punctuations: ['.'],
+      punctPositions: [7]
+    },
+    {
+      chinese: '起床太早了。',
+      english: "It's too early to get up.",
+      answers: ["It's", 'too', 'early', 'to', 'get', 'up'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '不能再赖床啦。',
+      english: "Can't stay in bed anymore.",
+      answers: ["Can't", 'stay', 'in', 'bed', 'anymore'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '我伸个懒腰。',
+      english: 'Let me stretch myself.',
+      answers: ['Let', 'me', 'stretch', 'myself'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '我还有点累。',
+      english: 'I feel a bit tired.',
+      answers: ['I', 'feel', 'a', 'bit', 'tired'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '你睡得好吗？',
+      english: 'Did you sleep well?',
+      answers: ['Did', 'you', 'sleep', 'well'],
+      blanks: 4,
+      punctuations: ['?'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '我睡得特别香。',
+      english: 'I slept really well.',
+      answers: ['I', 'slept', 'really', 'well'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '晨风格外舒服。',
+      english: 'Morning breeze feels nice.',
+      answers: ['Morning', 'breeze', 'feels', 'nice'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '早晨空气真好。',
+      english: 'The morning air is great.',
+      answers: ['The', 'morning', 'air', 'is', 'great'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '清晨真舒服！',
+      english: 'What a nice morning!',
+      answers: ['What', 'a', 'nice', 'morning'],
+      blanks: 4,
+      punctuations: ['!'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '现在精神好多了。',
+      english: 'I feel refreshed now.',
+      answers: ['I', 'feel', 'refreshed', 'now'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '我彻底清醒了。',
+      english: "I'm wide awake now.",
+      answers: ["I'm", 'wide', 'awake', 'now'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '大家早上好。',
+      english: 'Good morning, everyone.',
+      answers: ['Good', 'morning', 'everyone'],
+      blanks: 3,
+      punctuations: [',', '.'],
+      punctPositions: [2, 3]
+    },
+    {
+      chinese: '准备开启新一天。',
+      english: 'Get ready for the day.',
+      answers: ['Get', 'ready', 'for', 'the', 'day'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '快点，别迟到了。',
+      english: 'Hurry up, don\'t be late.',
+      answers: ['Hurry', 'up', 'don\'t', 'be', 'late'],
+      blanks: 5,
+      punctuations: [',', '.'],
+      punctPositions: [2, 5]
+    }
+  ],
+  // Lesson 2: Breakfast Time
+  [
+    {
+      chinese: '早餐备好啦。',
+      english: 'Breakfast is ready.',
+      answers: ['Breakfast', 'is', 'ready'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '下来吃早饭吧。',
+      english: 'Come down for breakfast.',
+      answers: ['Come', 'down', 'for', 'breakfast'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '今早吃啥早餐？',
+      english: 'What are we having for breakfast?',
+      answers: ['What', 'are', 'we', 'having', 'for', 'breakfast'],
+      blanks: 6,
+      punctuations: ['?'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '今早饿得不行。',
+      english: 'I\'m starving this morning.',
+      answers: ['I\'m', 'starving', 'this', 'morning'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '没什么胃口。',
+      english: 'I don\'t feel like eating much.',
+      answers: ['I', 'don\'t', 'feel', 'like', 'eating', 'much'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '麻烦递下牛奶。',
+      english: 'Pass me the milk please.',
+      answers: ['Pass', 'me', 'the', 'milk', 'please'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '我吃点吐司配鸡蛋。',
+      english: 'I\'ll have some toast and eggs.',
+      answers: ['I\'ll', 'have', 'some', 'toast', 'and', 'eggs'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '喝点热粥吧。',
+      english: 'Have some hot porridge.',
+      answers: ['Have', 'some', 'hot', 'porridge'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '喝点温牛奶。',
+      english: 'Drink some warm milk.',
+      answers: ['Drink', 'some', 'warm', 'milk'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '慢慢吃细嚼慢咽。',
+      english: 'Eat slowly and chew well.',
+      answers: ['Eat', 'slowly', 'and', 'chew', 'well'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '味道太好吃了。',
+      english: 'This tastes really nice.',
+      answers: ['This', 'tastes', 'really', 'nice'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '别不吃早饭。',
+      english: 'Don\'t skip breakfast.',
+      answers: ['Don\'t', 'skip', 'breakfast'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '早餐补充元气。',
+      english: 'Breakfast gives you energy.',
+      answers: ['Breakfast', 'gives', 'you', 'energy'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '我吃饱啦。',
+      english: 'I\'m stuffed now.',
+      answers: ['I\'m', 'stuffed', 'now'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '我吃完了。',
+      english: 'I\'m done eating.',
+      answers: ['I\'m', 'done', 'eating'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '吃完收拾下桌子。',
+      english: 'Clear the table after eating.',
+      answers: ['Clear', 'the', 'table', 'after', 'eating'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '吃完早饭出门啦。',
+      english: 'Let\'s head out after breakfast.',
+      answers: ['Let\'s', 'head', 'out', 'after', 'breakfast'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    }
+  ],
+  // Lesson 3: Going to School
+  [
+    {
+      chinese: '该去上学啦。',
+      english: "It's time to head to school.",
+      answers: ["It's", 'time', 'to', 'head', 'to', 'school'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '快点走，不然要迟到了。',
+      english: "Let's hurry up, or we'll be late.",
+      answers: ["Let's", 'hurry', 'up', 'or', "we'll", 'be', 'late'],
+      blanks: 7,
+      punctuations: [',', '.'],
+      punctPositions: [3, 7]
+    },
+    {
+      chinese: '这会儿路上车好多。',
+      english: 'The road is quite busy now.',
+      answers: ['The', 'road', 'is', 'quite', 'busy', 'now'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '走人行道注意安全。',
+      english: 'Walk safely on the sidewalk.',
+      answers: ['Walk', 'safely', 'on', 'the', 'sidewalk'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '小心来往车辆。',
+      english: 'Watch out for passing cars.',
+      answers: ['Watch', 'out', 'for', 'passing', 'cars'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '早高峰车流量很大。',
+      english: 'The morning traffic is heavy.',
+      answers: ['The', 'morning', 'traffic', 'is', 'heavy'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '我平常走路去上学。',
+      english: 'I usually walk to school.',
+      answers: ['I', 'usually', 'walk', 'to', 'school'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '我每天坐公交上学。',
+      english: 'I take the bus to school every day.',
+      answers: ['I', 'take', 'the', 'bus', 'to', 'school', 'every', 'day'],
+      blanks: 8,
+      punctuations: ['.'],
+      punctPositions: [8]
+    },
+    {
+      chinese: '外面空气很清新。',
+      english: 'The air is fresh outside.',
+      answers: ['The', 'air', 'is', 'fresh', 'outside'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '清晨天气真好。',
+      english: 'What a lovely morning!',
+      answers: ['What', 'a', 'lovely', 'morning'],
+      blanks: 4,
+      punctuations: ['!'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '看，同学们在那边。',
+      english: 'Look, my classmates are over there.',
+      answers: ['Look', 'my', 'classmates', 'are', 'over', 'there'],
+      blanks: 6,
+      punctuations: [',', '.'],
+      punctPositions: [1, 6]
+    },
+    {
+      chinese: '我们一起去上学吧。',
+      english: "Let's go to school together.",
+      answers: ["Let's", 'go', 'to', 'school', 'together'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '我们时间还很充裕。',
+      english: 'We still have plenty of time.',
+      answers: ['We', 'still', 'have', 'plenty', 'of', 'time'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '马上就到学校了。',
+      english: "We're almost at school.",
+      answers: ["We're", 'almost', 'at', 'school'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '学校就在前面不远。',
+      english: 'School is just around the corner.',
+      answers: ['School', 'is', 'just', 'around', 'the', 'corner'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '还好我们没迟到。',
+      english: "I'm glad we didn't get late.",
+      answers: ["I'm", 'glad', 'we', "didn't", 'get', 'late'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    }
+  ],
+  // Lesson 4: In the Classroom
+  [
+    {
+      chinese: '准备上课啦。',
+      english: "Let's get ready for class.",
+      answers: ["Let's", 'get', 'ready', 'for', 'class'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '请大家坐好。',
+      english: 'Please take your seats.',
+      answers: ['Please', 'take', 'your', 'seats'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '现在翻开课本。',
+      english: 'Open your books now.',
+      answers: ['Open', 'your', 'books', 'now'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '课堂上保持安静。',
+      english: 'Keep quiet in class.',
+      answers: ['Keep', 'quiet', 'in', 'class'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '认真听老师讲课。',
+      english: 'Listen carefully to the teacher.',
+      answers: ['Listen', 'carefully', 'to', 'the', 'teacher'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '我可以提个问题吗？',
+      english: 'May I ask a question?',
+      answers: ['May', 'I', 'ask', 'a', 'question'],
+      blanks: 5,
+      punctuations: ['?'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '这部分我没听懂。',
+      english: "I don't understand this part.",
+      answers: ['I', "don't", 'understand', 'this', 'part'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '能再说一遍吗？',
+      english: 'Could you say it again?',
+      answers: ['Could', 'you', 'say', 'it', 'again'],
+      blanks: 5,
+      punctuations: ['?'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '认真做好笔记。',
+      english: 'Take notes carefully.',
+      answers: ['Take', 'notes', 'carefully'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '把笔记本递给我。',
+      english: 'Pass me your notebook.',
+      answers: ['Pass', 'me', 'your', 'notebook'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '谁来回答这个问题？',
+      english: 'Who wants to answer this question?',
+      answers: ['Who', 'wants', 'to', 'answer', 'this', 'question'],
+      blanks: 6,
+      punctuations: ['?'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '请举手发言。',
+      english: 'Put up your hand please.',
+      answers: ['Put', 'up', 'your', 'hand', 'please'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '上课不要讲话。',
+      english: "Don't talk in class.",
+      answers: ["Don't", 'talk', 'in', 'class'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '别调皮打闹了。',
+      english: 'Stop playing around.',
+      answers: ['Stop', 'playing', 'around'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '下课啦。',
+      english: 'Class is over.',
+      answers: ['Class', 'is', 'over'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '休息一小会儿。',
+      english: 'Have a short break.',
+      answers: ['Have', 'a', 'short', 'break'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '整理好课桌。',
+      english: 'Clean up your desk.',
+      answers: ['Clean', 'up', 'your', 'desk'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '出去透透气吧。',
+      english: "Let's go out for some fresh air.",
+      answers: ["Let's", 'go', 'out', 'for', 'some', 'fresh', 'air'],
+      blanks: 7,
+      punctuations: ['.'],
+      punctPositions: [7]
+    }
+  ],
+  // Lesson 5: Art and Reading
+  [
+    {
+      chinese: '我想要画幅画。',
+      english: 'I want to draw a picture.',
+      answers: ['I', 'want', 'to', 'draw', 'a', 'picture'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '拿出你的蜡笔。',
+      english: 'Take out your crayons.',
+      answers: ['Take', 'out', 'your', 'crayons'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '把画笔递给我。',
+      english: 'Pass me the paintbrush.',
+      answers: ['Pass', 'me', 'the', 'paintbrush'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '调和一下这两种颜色。',
+      english: 'Mix these two colors.',
+      answers: ['Mix', 'these', 'two', 'colors'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '轻轻画。',
+      english: 'Draw it gently.',
+      answers: ['Draw', 'it', 'gently'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '这个颜色很好看。',
+      english: 'This color looks nice.',
+      answers: ['This', 'color', 'looks', 'nice'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '不要画出线条外。',
+      english: "Don't paint outside the line.",
+      answers: ["Don't", 'paint', 'outside', 'the', 'line'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '我画完啦。',
+      english: 'I finish my drawing.',
+      answers: ['I', 'finish', 'my', 'drawing'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '你的画真好看。',
+      english: 'Your painting is beautiful.',
+      answers: ['Your', 'painting', 'is', 'beautiful'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '收好画画工具。',
+      english: 'Put away your drawing tools.',
+      answers: ['Put', 'away', 'your', 'drawing', 'tools'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '到阅读时间啦。',
+      english: "It's reading time.",
+      answers: ["It's", 'reading', 'time'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '坐下安静看书。',
+      english: 'Sit down and read quietly.',
+      answers: ['Sit', 'down', 'and', 'read', 'quietly'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '翻开故事书。',
+      english: 'Open the story book.',
+      answers: ['Open', 'the', 'story', 'book'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '慢慢认读文字。',
+      english: 'Read the words slowly.',
+      answers: ['Read', 'the', 'words', 'slowly'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '这个故事很有趣。',
+      english: 'This story is very interesting.',
+      answers: ['This', 'story', 'is', 'very', 'interesting'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '我喜欢看绘本。',
+      english: 'I like reading picture books.',
+      answers: ['I', 'like', 'reading', 'picture', 'books'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '你能读给我听吗？',
+      english: 'Can you read it to me?',
+      answers: ['Can', 'you', 'read', 'it', 'to', 'me'],
+      blanks: 6,
+      punctuations: ['?'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '把书本摆放整齐。',
+      english: 'Keep your book tidy.',
+      answers: ['Keep', 'your', 'book', 'tidy'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '我的眼睛有点累了。',
+      english: 'My eyes feel a little tired.',
+      answers: ['My', 'eyes', 'feel', 'a', 'little', 'tired'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '把书放回原处。',
+      english: 'Put the book back in place.',
+      answers: ['Put', 'the', 'book', 'back', 'in', 'place'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    }
+  ],
+  // Lesson 6: Lunch and Break Time
+  [
+    {
+      chinese: '下课啦。',
+      english: 'Class is over.',
+      answers: ['Class', 'is', 'over'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '我们休息一下。',
+      english: "Let's take a break.",
+      answers: ["Let's", 'take', 'a', 'break'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '活动一下身体。',
+      english: 'Stretch your body a little.',
+      answers: ['Stretch', 'your', 'body', 'a', 'little'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '去喝点水。',
+      english: 'Go get some drinking water.',
+      answers: ['Go', 'get', 'some', 'drinking', 'water'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '出去走一走。',
+      english: "Let's go outside for a walk.",
+      answers: ["Let's", 'go', 'outside', 'for', 'a', 'walk'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '不要在走廊乱跑。',
+      english: "Don't run around in the hallway.",
+      answers: ["Don't", 'run', 'around', 'in', 'the', 'hallway'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '小声一点说话。',
+      english: 'Keep your voice down.',
+      answers: ['Keep', 'your', 'voice', 'down'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '休息结束，回教室啦。',
+      english: "Time's up, back to class.",
+      answers: ["Time's", 'up', 'back', 'to', 'class'],
+      blanks: 5,
+      punctuations: [',', '.'],
+      punctPositions: [2, 5]
+    },
+    {
+      chinese: '到午饭时间了。',
+      english: "It's lunch time.",
+      answers: ["It's", 'lunch', 'time'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '我们去吃午饭吧。',
+      english: "Let's go have lunch.",
+      answers: ["Let's", 'go', 'have', 'lunch'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '今天午饭吃什么？',
+      english: "What's for lunch today?",
+      answers: ["What's", 'for', 'lunch', 'today'],
+      blanks: 4,
+      punctuations: ['?'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '这个菜味道很不错。',
+      english: 'This dish tastes great.',
+      answers: ['This', 'dish', 'tastes', 'great'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '不要挑食。',
+      english: "Don't be picky about food.",
+      answers: ["Don't", 'be', 'picky', 'about', 'food'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '多吃点蔬菜。',
+      english: 'Eat more vegetables.',
+      answers: ['Eat', 'more', 'vegetables'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '喝点汤吧。',
+      english: 'Drink some soup please.',
+      answers: ['Drink', 'some', 'soup', 'please'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '快点把饭吃完。',
+      english: 'Eat up your meal quickly.',
+      answers: ['Eat', 'up', 'your', 'meal', 'quickly'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '我已经吃饱了。',
+      english: "I'm full already.",
+      answers: ["I'm", 'full', 'already'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '我们收拾好餐具。',
+      english: "Let's clean up the plates.",
+      answers: ["Let's", 'clean', 'up', 'the', 'plates'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    }
+  ],
+  // Lesson 7: Homework Time
+  [
+    {
+      chinese: '该写作业了。',
+      english: "It's time to do homework.",
+      answers: ["It's", 'time', 'to', 'do', 'homework'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '拿出课本和笔。',
+      english: 'Take out your textbooks and pens.',
+      answers: ['Take', 'out', 'your', 'textbooks', 'and', 'pens'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '坐端正专心写作业。',
+      english: 'Sit straight and focus on your work.',
+      answers: ['Sit', 'straight', 'and', 'focus', 'on', 'your', 'work'],
+      blanks: 7,
+      punctuations: ['.'],
+      punctPositions: [7]
+    },
+    {
+      chinese: '先把作业写完。',
+      english: 'Finish your homework first.',
+      answers: ['Finish', 'your', 'homework', 'first'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '这道题太难了。',
+      english: 'This question is too hard.',
+      answers: ['This', 'question', 'is', 'too', 'hard'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '你能教教我这道题吗？',
+      english: 'Can you help me with this?',
+      answers: ['Can', 'you', 'help', 'me', 'with', 'this'],
+      blanks: 6,
+      punctuations: ['?'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '认真书写字迹工整。',
+      english: 'Write your words carefully.',
+      answers: ['Write', 'your', 'words', 'carefully'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '写作业别偷懒。',
+      english: "Don't be lazy while studying.",
+      answers: ["Don't", 'be', 'lazy', 'while', 'studying'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '别再玩游戏了。',
+      english: 'Stop playing games now.',
+      answers: ['Stop', 'playing', 'games', 'now'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '再检查一遍答案。',
+      english: 'Check your answers again.',
+      answers: ['Check', 'your', 'answers', 'again'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '我全部作业写完了。',
+      english: 'I have finished all my homework.',
+      answers: ['I', 'have', 'finished', 'all', 'my', 'homework'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '收拾好学习用品。',
+      english: 'Put away your school things.',
+      answers: ['Put', 'away', 'your', 'school', 'things'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '写完作业看看书。',
+      english: 'Read books after finishing homework.',
+      answers: ['Read', 'books', 'after', 'finishing', 'homework'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    }
+  ],
+  // Lesson 8: After School at Home
+  [
+    {
+      chinese: '放学啦。',
+      english: 'School is over.',
+      answers: ['School', 'is', 'over'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '我们现在回家吧。',
+      english: "Let's head home now.",
+      answers: ["Let's", 'head', 'home', 'now'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '收拾好书包。',
+      english: 'Pack up your schoolbag.',
+      answers: ['Pack', 'up', 'your', 'schoolbag'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '和同学说再见。',
+      english: 'Say goodbye to your classmates.',
+      answers: ['Say', 'goodbye', 'to', 'your', 'classmates'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '平安走路回家。',
+      english: 'Walk home safely.',
+      answers: ['Walk', 'home', 'safely'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '回家路上很轻松。',
+      english: 'The way home is so relaxing.',
+      answers: ['The', 'way', 'home', 'is', 'so', 'relaxing'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '放学之后我有点累。',
+      english: 'I feel tired after school.',
+      answers: ['I', 'feel', 'tired', 'after', 'school'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '我想快点到家。',
+      english: 'I want to go home quickly.',
+      answers: ['I', 'want', 'to', 'go', 'home', 'quickly'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '我们快到家了。',
+      english: "We're almost home.",
+      answers: ["We're", 'almost', 'home'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '我到家啦。',
+      english: "I'm home.",
+      answers: ["I'm", 'home'],
+      blanks: 2,
+      punctuations: ['.'],
+      punctPositions: [2]
+    },
+    {
+      chinese: '脱下校服。',
+      english: 'Take off your school uniform.',
+      answers: ['Take', 'off', 'your', 'school', 'uniform'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '放下书包。',
+      english: 'Put down your schoolbag.',
+      answers: ['Put', 'down', 'your', 'schoolbag'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '先去洗手。',
+      english: 'Wash your hands first.',
+      answers: ['Wash', 'your', 'hands', 'first'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '我想休息一会儿。',
+      english: 'I want to have a rest.',
+      answers: ['I', 'want', 'to', 'have', 'a', 'rest'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '我现在肚子饿了。',
+      english: "I'm hungry now.",
+      answers: ["I'm", 'hungry', 'now'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    }
+  ],
+  // Lesson 9: Dinner and Bedtime
+  [
+    {
+      chinese: '该吃晚饭了。',
+      english: "It's dinner time.",
+      answers: ["It's", 'dinner', 'time'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '晚饭做好了。',
+      english: 'Dinner is ready.',
+      answers: ['Dinner', 'is', 'ready'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '快来吃晚饭。',
+      english: 'Come and have dinner.',
+      answers: ['Come', 'and', 'have', 'dinner'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '我们坐下吃饭吧。',
+      english: "Let's sit down to eat.",
+      answers: ["Let's", 'sit', 'down', 'to', 'eat'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '晚饭闻着很香。',
+      english: 'The dinner smells good.',
+      answers: ['The', 'dinner', 'smells', 'good'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '多吃点菜。',
+      english: 'Help yourself to some dishes.',
+      answers: ['Help', 'yourself', 'to', 'some', 'dishes'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '喝点汤吧。',
+      english: 'Have some soup please.',
+      answers: ['Have', 'some', 'soup', 'please'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '别吃得太快。',
+      english: "Don't eat too fast.",
+      answers: ["Don't", 'eat', 'too', 'fast'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '外面天黑啦。',
+      english: "It's getting dark outside.",
+      answers: ["It's", 'getting', 'dark', 'outside'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '时间已经很晚了。',
+      english: "It's pretty late now.",
+      answers: ["It's", 'pretty', 'late', 'now'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '准备睡觉啦。',
+      english: 'Time to get ready for bed.',
+      answers: ['Time', 'to', 'get', 'ready', 'for', 'bed'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '先去洗漱一下。',
+      english: 'Go wash up first.',
+      answers: ['Go', 'wash', 'up', 'first'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '洗脸洗脚。',
+      english: 'Wash your face and feet.',
+      answers: ['Wash', 'your', 'face', 'and', 'feet'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '别玩手机了。',
+      english: "Don't play with your phone.",
+      answers: ["Don't", 'play', 'with', 'your', 'phone'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '把玩具收拾好。',
+      english: 'Put away your toys.',
+      answers: ['Put', 'away', 'your', 'toys'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '安静躺好。',
+      english: 'Lie down quietly.',
+      answers: ['Lie', 'down', 'quietly'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '我已经犯困了。',
+      english: 'I feel sleepy already.',
+      answers: ['I', 'feel', 'sleepy', 'already'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '关掉卧室灯。',
+      english: 'Turn off the bedroom light.',
+      answers: ['Turn', 'off', 'the', 'bedroom', 'light'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '盖好被子别着凉。',
+      english: 'Cover up well.',
+      answers: ['Cover', 'up', 'well'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '祝你睡个好觉。',
+      english: 'Wish you a good sleep.',
+      answers: ['Wish', 'you', 'a', 'good', 'sleep'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '大家晚安。',
+      english: 'Good night everyone.',
+      answers: ['Good', 'night', 'everyone'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '我吃饱了。',
+      english: "I'm full now.",
+      answers: ["I'm", 'full', 'now'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '这顿晚饭吃得很舒服。',
+      english: 'That was a nice dinner.',
+      answers: ['That', 'was', 'a', 'nice', 'dinner'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '我来收拾餐桌。',
+      english: 'Let me clear the table.',
+      answers: ['Let', 'me', 'clear', 'the', 'table'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    }
+  ],
+  // Lesson 10: Shopping and Staying Healthy
+  [
+    {
+      chinese: '我们去购物吧。',
+      english: "Let's go shopping.",
+      answers: ["Let's", 'go', 'shopping'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '超市在哪里？',
+      english: 'Where is the supermarket?',
+      answers: ['Where', 'is', 'the', 'supermarket'],
+      blanks: 4,
+      punctuations: ['?'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '你想买点什么？',
+      english: 'What do you want to buy?',
+      answers: ['What', 'do', 'you', 'want', 'to', 'buy'],
+      blanks: 6,
+      punctuations: ['?'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '我们挑点新鲜水果。',
+      english: "Let's pick some fresh fruit.",
+      answers: ["Let's", 'pick', 'some', 'fresh', 'fruit'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '这个多少钱？',
+      english: 'How much is this?',
+      answers: ['How', 'much', 'is', 'this'],
+      blanks: 4,
+      punctuations: ['?'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '太贵了。',
+      english: "It's too expensive.",
+      answers: ["It's", 'too', 'expensive'],
+      blanks: 3,
+      punctuations: ['.'],
+      punctPositions: [3]
+    },
+    {
+      chinese: '有优惠吗？',
+      english: 'Is there any discount?',
+      answers: ['Is', 'there', 'any', 'discount'],
+      blanks: 4,
+      punctuations: ['?'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '我要买这个。',
+      english: "I'll take this one.",
+      answers: ["I'll", 'take', 'this', 'one'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '麻烦帮我装一下。',
+      english: 'Please pack it for me.',
+      answers: ['Please', 'pack', 'it', 'for', 'me'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '去那边付款。',
+      english: 'Pay the bill over there.',
+      answers: ['Pay', 'the', 'bill', 'over', 'there'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '提着东西回家啦。',
+      english: "Let's go home with the things.",
+      answers: ["Let's", 'go', 'home', 'with', 'the', 'things'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    },
+    {
+      chinese: '健康特别重要。',
+      english: 'Health is very important.',
+      answers: ['Health', 'is', 'very', 'important'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '作息要规律。',
+      english: 'Keep a regular daily routine.',
+      answers: ['Keep', 'a', 'regular', 'daily', 'routine'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '每天坚持运动。',
+      english: 'Do exercise every day.',
+      answers: ['Do', 'exercise', 'every', 'day'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '出去跑一会儿步。',
+      english: 'Go out to run for a while.',
+      answers: ['Go', 'out', 'to', 'run', 'for', 'a', 'while'],
+      blanks: 7,
+      punctuations: ['.'],
+      punctPositions: [7]
+    },
+    {
+      chinese: '多喝温水。',
+      english: 'Drink plenty of water.',
+      answers: ['Drink', 'plenty', 'of', 'water'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '多吃新鲜蔬菜。',
+      english: 'Eat more fresh vegetables.',
+      answers: ['Eat', 'more', 'fresh', 'vegetables'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '远离垃圾食品。',
+      english: 'Stay away from junk food.',
+      answers: ['Stay', 'away', 'from', 'junk', 'food'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '不要熬夜。',
+      english: "Don't stay up late.",
+      answers: ["Don't", 'stay', 'up', 'late'],
+      blanks: 4,
+      punctuations: ['.'],
+      punctPositions: [4]
+    },
+    {
+      chinese: '每天保证充足睡眠。',
+      english: 'Get enough sleep every day.',
+      answers: ['Get', 'enough', 'sleep', 'every', 'day'],
+      blanks: 5,
+      punctuations: ['.'],
+      punctPositions: [5]
+    },
+    {
+      chinese: '好好爱护身体。',
+      english: 'Take good care of your body.',
+      answers: ['Take', 'good', 'care', 'of', 'your', 'body'],
+      blanks: 6,
+      punctuations: ['.'],
+      punctPositions: [6]
+    }
+  ]
+];
+
+// 当前使用的句子列表（默认为第一课）
+let sentences = lessonsSentences[0];
+
+function loadSentence(index) {
+  const sentence = sentences[index];
+  currentBlankIndex = 0;
+  errorCount = 0;
+  
+  // 更新课时标题
+  const lesson = lessons[currentLessonIndex];
+  const lessonTitleEl = document.querySelector('.practice-lesson-title');
+  if (lessonTitleEl) {
+    lessonTitleEl.textContent = `${lesson.title} (${index + 1}/${sentences.length})`;
+  }
+  
+  // 更新中文提示
+  const chineseEl = document.querySelector('.practice-chinese');
+  if (chineseEl) chineseEl.textContent = sentence.chinese;
+  
+  // 重新生成填空区域
+  const blanksContainer = document.getElementById('practiceBlanks');
+  let html = '';
+  let answerIdx = 0;
+  
+  for (let i = 0; i < sentence.blanks + sentence.punctuations.length; i++) {
+    // 检查当前位置是否是标点符号
+    const punctIdx = sentence.punctPositions.indexOf(i);
+    if (punctIdx !== -1) {
+      html += `<span class="blank-punct">${sentence.punctuations[punctIdx]}</span>`;
+    } else {
+      const isActive = answerIdx === 0 ? 'active' : '';
+      html += `
+        <div class="blank-slot ${isActive}">
+          <input type="text" class="blank-input" data-index="${answerIdx}" placeholder="" autocomplete="off" spellcheck="false">
+          <div class="blank-line"></div>
+        </div>
+      `;
+      answerIdx++;
+    }
+  }
+  
+  blanksContainer.innerHTML = html;
+  
+  // 更新进度
+  const progress = ((index + 1) / sentences.length) * 100;
+  const progressFill = document.getElementById('practiceProgressFill');
+  if (progressFill) progressFill.style.width = progress + '%';
+  
+  // 聚焦第一个输入框
+  setTimeout(() => focusBlank(0), 50);
+  
+  // 朗读句子
+  setTimeout(() => speakSentence(), 200);
+}
+
+function focusBlank(index) {
+  const inputs = document.querySelectorAll('.blank-input');
+  const slots = document.querySelectorAll('.blank-slot');
+
+  slots.forEach(s => s.classList.remove('active'));
+  inputs.forEach(i => i.blur());
+
+  if (index >= 0 && index < inputs.length) {
+    currentBlankIndex = index;
+    slots[index].classList.add('active');
+    inputs[index].focus();
+  }
+}
+
+function showAnswerHint() {
+  const inputs = document.querySelectorAll('.blank-input');
+  const sentence = sentences[currentSentenceIndex];
+  const answers = sentence.answers;
+
+  inputs.forEach((input, i) => {
+    const firstLetter = answers[i].charAt(0);
+    input.value = firstLetter;
+    input.classList.add('incorrect');
+    input.style.color = '#f56565';
+  });
+
+  const hintBox = document.createElement('div');
+  hintBox.className = 'answer-hint';
+  hintBox.innerHTML = `
+    <div class="hint-content">
+      <div class="hint-english">${sentence.english}</div>
+      <div class="hint-chinese">${sentence.chinese}</div>
+    </div>
+  `;
+  document.querySelector('.practice-area').appendChild(hintBox);
+
+  setTimeout(() => hintBox.classList.add('show'), 10);
+}
+
+function checkAnswer() {
+  const inputs = document.querySelectorAll('.blank-input');
+  const sentence = sentences[currentSentenceIndex];
+  const answers = sentence.answers;
+  let allCorrect = true;
+  let hasError = false;
+
+  inputs.forEach((input, i) => {
+    const userAnswer = input.value.trim().toLowerCase();
+    const correctAnswer = answers[i].toLowerCase();
+    input.classList.remove('correct', 'incorrect');
+    if (userAnswer !== correctAnswer) {
+      allCorrect = false;
+      hasError = true;
+      input.classList.add('incorrect');
+    } else {
+      input.classList.add('correct');
+    }
+  });
+
+  if (allCorrect) {
+    errorCount = 0;
+    showCorrectAnswer();
+  } else if (hasError) {
+    errorCount++;
+    speakSentence();
+    if (errorCount >= maxErrors) {
+      showAnswerHint();
+    }
+  }
+}
+
+// 切换下一句
+function nextSentence() {
+  const answerBox = document.querySelector('.correct-answer-box');
+  const hintBox = document.querySelector('.answer-hint');
+  
+  // 移除答案框
+  if (answerBox) answerBox.remove();
+  if (hintBox) hintBox.remove();
+  
+  // 恢复中文显示和填空区
+  const chineseHint = document.querySelector('.practice-chinese');
+  const blanks = document.getElementById('practiceBlanks');
+  if (chineseHint) chineseHint.style.display = '';
+  if (blanks) blanks.style.display = '';
+  
+  // 加载下一句
+  currentSentenceIndex = (currentSentenceIndex + 1) % sentences.length;
+  loadSentence(currentSentenceIndex);
+}
+
+function showCorrectAnswer() {
+  const practiceArea = document.querySelector('.practice-area');
+  const chineseHint = document.querySelector('.practice-chinese');
+  const blanks = document.getElementById('practiceBlanks');
+  const sentence = sentences[currentSentenceIndex];
+
+  chineseHint.style.display = 'none';
+  blanks.style.display = 'none';
+
+  const answerBox = document.createElement('div');
+  answerBox.className = 'correct-answer-box';
+  answerBox.innerHTML = `
+    <div class="answer-english">${sentence.english}</div>
+    <div class="answer-chinese">${sentence.chinese}</div>
+  `;
+  practiceArea.appendChild(answerBox);
+
+  setTimeout(() => answerBox.classList.add('show'), 10);
+  speakSentence();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const blanksContainer = document.getElementById('practiceBlanks');
+  if (blanksContainer) {
+    blanksContainer.addEventListener('click', (e) => {
+      const slot = e.target.closest('.blank-slot');
+      if (slot) {
+        const index = parseInt(slot.querySelector('.blank-input').dataset.index);
+        focusBlank(index);
+      }
+    });
+
+    blanksContainer.addEventListener('keydown', (e) => {
+      const inputs = document.querySelectorAll('.blank-input');
+      const currentIndex = Array.from(inputs).indexOf(document.activeElement);
+
+      if (e.key === 'Tab' || (e.key === ' ' && !e.target.value.includes(' '))) {
+        e.preventDefault();
+        const nextIndex = e.shiftKey ? currentIndex - 1 : currentIndex + 1;
+        focusBlank(nextIndex >= 0 && nextIndex < inputs.length ? nextIndex : 0);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        checkAnswer();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        focusBlank(currentIndex + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        focusBlank(currentIndex - 1);
+      }
+    });
+
+    setTimeout(() => focusBlank(0), 500);
+  }
+
+  // 全局回车键监听 - 切换下一句
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const answerBox = document.querySelector('.correct-answer-box');
+      if (answerBox && answerBox.classList.contains('show')) {
+        e.preventDefault();
+        nextSentence();
+      }
+    }
+  });
+});
+
+function closePractice() {
+  document.getElementById('practicePage').classList.remove('active');
+  stopTimer();
+  errorCount = 0;
+  const hintBox = document.querySelector('.answer-hint');
+  if (hintBox) hintBox.remove();
+  const answerBox = document.querySelector('.correct-answer-box');
+  if (answerBox) answerBox.remove();
+  const chineseHint = document.querySelector('.practice-chinese');
+  const blanks = document.getElementById('practiceBlanks');
+  if (chineseHint) chineseHint.style.display = '';
+  if (blanks) blanks.style.display = '';
+}
+
+function generateWave() {
+  const wave = document.getElementById('audioWave');
+  wave.innerHTML = '';
+  for (let i = 0; i < 60; i++) {
+    const bar = document.createElement('div');
+    bar.className = 'wave-bar';
+    bar.style.height = (Math.random() * 18 + 2) + 'px';
+    wave.appendChild(bar);
+  }
+}
+
+let timerInterval = null;
+let timerSeconds = 0;
+
+function startTimer() {
+  timerSeconds = 0;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function updateTimerDisplay() {
+  const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+  const secs = (timerSeconds % 60).toString().padStart(2, '0');
+  document.getElementById('practiceTimer').textContent = mins + ':' + secs;
+}
+
+document.querySelectorAll('.practice-mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.practice-mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+</script>
+
+</body>
+</html>
